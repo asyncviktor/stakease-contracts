@@ -1,0 +1,10 @@
+{
+  "name": "stakeos",
+  "version": "1.0.0",
+  "description": "Staking Operating system",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "@openzeppelin/contracts-upgradeable": "4.8.1"
+  }
+}
