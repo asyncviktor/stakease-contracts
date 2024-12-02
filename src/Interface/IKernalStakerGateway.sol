@@ -14,7 +14,7 @@ interface IKernalStakerGateway {
      * @notice Function to help user unstake from Kernal.
      * @param asset The asset to unstake.
      * @param amount The amount to unstake.
-     * @param receiver The address of the receiver.
+     * @param referralId The referralId for the referrer.
      */
-    function unstake(address asset, uint256 amount, address receiver) external;
+    function unstake(address asset, uint256 amount, string calldata referralId) external;
 }

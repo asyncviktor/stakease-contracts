@@ -112,6 +112,7 @@ contract StakeManager is
         if (sxtoken == address(0)) {
             revert NotStakingToken(asset);
         }
+        IERC20Upgradeable(asset).transferFrom(receiver, address(this), amount);
         stakerGateway.stake(asset, amount, referallId);
         ISXToken(sxtoken).mint(receiver, amount);
         emit Staked(asset, amount, receiver);
@@ -131,7 +132,8 @@ contract StakeManager is
             revert NotStakingToken(asset);
         }
         ISXToken(sxtoken).burn(receiver, amount);
-        stakerGateway.unstake(asset, amount, receiver);
+        stakerGateway.unstake(asset, amount, referallId);
+        IERC20Upgradeable(asset).transfer(receiver, amount);
         emit Unstaked(asset, amount, receiver);
     }
 
