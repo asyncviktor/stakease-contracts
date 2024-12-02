@@ -102,20 +102,18 @@ contract StakeManager is
     /// @notice Stake an asset
     /// @param asset The address of the asset
     /// @param amount The amount of the asset to stake
-    /// @param receiver The address of the receiver
     function stake(
         address asset,
-        uint256 amount,
-        address receiver
+        uint256 amount
     ) external whenNotPaused {
         address sxtoken = assetToSXToken[asset];
         if (sxtoken == address(0)) {
             revert NotStakingToken(asset);
         }
-        IERC20Upgradeable(asset).transferFrom(receiver, address(this), amount);
+        IERC20Upgradeable(asset).transferFrom(msg.sender, address(this), amount);
         stakerGateway.stake(asset, amount, referallId);
-        ISXToken(sxtoken).mint(receiver, amount);
-        emit Staked(asset, amount, receiver);
+        ISXToken(sxtoken).mint(msg.sender, amount);
+        emit Staked(asset, amount, msg.sender);
     }
 
     /// @notice Unstake an asset
