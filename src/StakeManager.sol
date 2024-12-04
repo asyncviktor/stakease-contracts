@@ -2,7 +2,8 @@
 pragma solidity ^0.8.13;
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
-import {IERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/IERC20Upgradeable.sol";
+import {IERC20Upgradeable} from "./Interface/IERC20Upgradeable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol";
 import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
@@ -49,6 +50,11 @@ contract StakeManager is
         uint256 amount,
         address indexed receiver
     );
+
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
 
     //--------------------------------------------------------------------------------------
     //---------------------------------  INITIALIZER  -------------------------------------
@@ -111,6 +117,7 @@ contract StakeManager is
             revert NotStakingToken(asset);
         }
         IERC20Upgradeable(asset).transferFrom(msg.sender, address(this), amount);
+        IERC20Upgradeable(asset).approve(address(stakerGateway), amount);
         stakerGateway.stake(asset, amount, referallId);
         ISXToken(sxtoken).mint(msg.sender, amount);
         emit Staked(asset, amount, msg.sender);
@@ -129,7 +136,7 @@ contract StakeManager is
         if (sxtoken == address(0)) {
             revert NotStakingToken(asset);
         }
-        ISXToken(sxtoken).burn(receiver, amount);
+        ISXToken(sxtoken).burn(msg.sender, amount);
         stakerGateway.unstake(asset, amount, referallId);
         IERC20Upgradeable(asset).transfer(receiver, amount);
         emit Unstaked(asset, amount, receiver);
